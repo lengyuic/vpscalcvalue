@@ -62,6 +62,7 @@ async function handleCardSvg(reqUrl) {
     note: params.get("note") || "",
     showSpecs: params.get("specs") !== "0",
     liveMode: !lockDateStr,
+    lang: params.get("lang") === "sc" ? "zh-Hans" : "zh-Hant",
     refDate,
   });
 

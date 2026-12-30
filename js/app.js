@@ -33,6 +33,10 @@
     buildCardUrl,
     buildListingPost,
     svgToPngBlob,
+    t,
+    setLang,
+    getLang,
+    applyLangToDOM,
   } = VN;
 
   const TIPS_EMPTY = [
@@ -112,7 +116,7 @@
     const stack = $("#toastStack");
     const el = document.createElement("div");
     el.className = "toast";
-    el.innerHTML = `<span style="color:var(--primary);font-weight:800;">${escapeHTML(icon)}</span><span>${escapeHTML(msg)}</span>`;
+    el.innerHTML = `<span style="color:var(--primary);font-weight:800;">${escapeHTML(icon)}</span><span>${escapeHTML(t(msg))}</span>`;
     stack.appendChild(el);
     setTimeout(() => {
       el.classList.add("is-leaving");
@@ -300,6 +304,8 @@
       setTimeout(() => btn.classList.remove("spin-once"), 600);
       loadRates(true);
     });
+
+    applyLangToDOM(pop);
   }
 
   async function loadRates(notify = false) {
@@ -519,6 +525,7 @@
 
     bindFormEvents();
     updateFxUI();
+    applyLangToDOM(list);
   }
 
   function bindFormEvents() {
@@ -761,6 +768,7 @@
       ? `溢價${state.premiumUnit === "pct" ? "比例 (%)" : `金額 (${sym})`} <span class="field-opt">正數溢價、負數折價</span>`
       : `轉賣售價 <span class="field-opt">選填 · 填入即可算溢折價</span>`;
     $$("[data-punit]").forEach((b) => b.classList.toggle("is-active", b.dataset.punit === state.premiumUnit));
+    applyLangToDOM($("#leftResaleBar"));
   }
 
   function updateReceipt() {
@@ -771,16 +779,18 @@
 
     const formulaHint = $("#resaleFormulaHint");
     if (formulaHint) {
-      if (calc.empty) {
-        formulaHint.textContent = "填入購買價格與到期日後自動計算溢折價";
-      } else if (state.priceInputMode === "premium" && state.premiumInput !== "" && calc.resalePrice !== null) {
-        const premAmt = calc.resalePrice - calc.totalRemainingTarget;
-        formulaHint.textContent = `總價 ${formatMoney(calc.resalePrice, state.targetCurrency)} = 剩餘 ${formatMoney(calc.totalRemainingTarget, state.targetCurrency)} ${premAmt >= 0 ? "+" : ""}${formatMoney(premAmt, state.targetCurrency)}`;
-      } else if (calc.resalePrice !== null) {
-        formulaHint.textContent = `較剩餘價值 ${formatMoney(calc.premium, state.targetCurrency, true)}（${calc.premiumPct >= 0 ? "+" : ""}${calc.premiumPct.toFixed(2)}%）`;
-      } else {
-        formulaHint.textContent = "留空僅計算剩餘價值";
-      }
+      formulaHint.textContent = t(
+        calc.empty
+          ? "填入購買價格與到期日後自動計算溢折價"
+          : state.priceInputMode === "premium" && state.premiumInput !== "" && calc.resalePrice !== null
+            ? (() => {
+                const premAmt = calc.resalePrice - calc.totalRemainingTarget;
+                return `總價 ${formatMoney(calc.resalePrice, state.targetCurrency)} = 剩餘 ${formatMoney(calc.totalRemainingTarget, state.targetCurrency)} ${premAmt >= 0 ? "+" : ""}${formatMoney(premAmt, state.targetCurrency)}`;
+              })()
+            : calc.resalePrice !== null
+              ? `較剩餘價值 ${formatMoney(calc.premium, state.targetCurrency, true)}（${calc.premiumPct >= 0 ? "+" : ""}${calc.premiumPct.toFixed(2)}%）`
+              : "留空僅計算剩餘價值"
+      );
     }
 
     if (calc.empty) {
@@ -819,6 +829,7 @@
         </div>
       `;
       bindReceiptActions(card);
+      applyLangToDOM(card);
       return;
     }
 
@@ -1057,8 +1068,10 @@
       d.addEventListener("click", () => {
         state.tipIndex = Number(d.dataset.tipidx);
         $("#tipBoxWrap", card).innerHTML = renderTipBox(TIPS_CALC);
+        applyLangToDOM($("#tipBoxWrap", card));
       });
     });
+    applyLangToDOM(card);
   }
 
   function bindReceiptActions(card) {
@@ -1120,27 +1133,32 @@
       note: state.cardNote,
       liveMode: state.cardLive,
       showSpecs: state.cardSpecs,
+      lang: getLang(),
     });
   }
 
   function renderCardPreview(opts = {}) {
     const calc = calculateBundle(state, state.rates);
     if (calc.empty) return "";
+    const lang = getLang();
     const svg = generateCardSVG(calc, state, {
       themeId: state.cardTheme,
       note: state.cardNote,
       liveMode: state.cardLive,
       showSpecs: state.cardSpecs,
       staticExport: opts.staticExport === true,
+      lang,
     });
     if (!opts.staticExport) {
       $("#cardTilt").innerHTML = svg;
 
       const hint = $("#cardLiveHint");
       if (hint) {
-        hint.innerHTML = state.cardLive
-          ? `使用 <code>/card.svg</code> 動態直連發帖（部署動態伺服器後每天自動依當日重算剩餘天數與金額）`
-          : `已鎖定今日日期（${formatDateISO(new Date())}）生成靜態快照，數值不會隨時間變動`;
+        hint.innerHTML = t(
+          state.cardLive
+            ? `使用 <code>/card.svg</code> 動態直連發帖（部署動態伺服器後每天自動依當日重算剩餘天數與金額）`
+            : `已鎖定今日日期（${formatDateISO(new Date())}）生成靜態快照，數值不會隨時間變動`
+        );
       }
 
       const embedUrl = getLiveCardUrl();
@@ -1150,7 +1168,8 @@
         state.postFormat,
         state.cardNote,
         embedUrl,
-        state.cardLive
+        state.cardLive,
+        lang
       );
     }
     return svg;
@@ -1159,10 +1178,10 @@
   function renderCardSwatches() {
     const box = $("#themeSwatches");
     box.innerHTML = CARD_THEMES.map(
-      (t) =>
-        `<button type="button" class="theme-swatch ${state.cardTheme === t.id ? "is-active" : ""}" data-theme="${t.id}">
-          <span class="swatch-dot" style="background:${t.bgPreview};--swatch-accent:${t.dot};"></span>
-          <span>${t.name}</span>
+      (tItem) =>
+        `<button type="button" class="theme-swatch ${state.cardTheme === tItem.id ? "is-active" : ""}" data-theme="${tItem.id}">
+          <span class="swatch-dot" style="background:${tItem.bgPreview};--swatch-accent:${tItem.dot};"></span>
+          <span>${t(tItem.name)}</span>
         </button>`
     ).join("");
     $$("[data-theme]", box).forEach((btn) => {
@@ -1186,8 +1205,33 @@
     $("#cardModal").classList.remove("is-open");
   }
 
+  function switchLanguage(nextLang, notify = false) {
+    const active = setLang(nextLang);
+    safeSetStorage("vn_lang", active);
+    $$("[data-lang]", $("#langToggle")).forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.lang === active)
+    );
+    applyLangToDOM(document.body);
+    renderFormList();
+    updateReceipt();
+    if ($("#cardModal").classList.contains("is-open")) {
+      renderCardSwatches();
+      renderCardPreview();
+    }
+    if (notify) {
+      showToast(active === "zh-Hans" ? "已切换为简体中文" : "已切換為繁體中文");
+    }
+  }
+
   function wireStaticControls() {
     $("#themeToggle").addEventListener("click", toggleTheme);
+
+    $$("[data-lang]", $("#langToggle")).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.lang === getLang()) return;
+        switchLanguage(btn.dataset.lang, true);
+      });
+    });
 
     const fxBtn = $("#fxPillBtn");
     const fxPop = $("#fxPopover");
@@ -1429,8 +1473,15 @@
     else document.documentElement.classList.add("dark");
     updateThemeIcon();
 
+    const savedLang = safeGetStorage("vn_lang");
+    if (savedLang === "zh-Hans") setLang("zh-Hans");
+    $$("[data-lang]", $("#langToggle")).forEach((b) =>
+      b.classList.toggle("is-active", b.dataset.lang === getLang())
+    );
+
     wireStaticControls();
     restoreFromURL();
+    applyLangToDOM(document.body);
     renderFormList();
     updateReceipt();
 

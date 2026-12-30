@@ -147,6 +147,37 @@
   font-weight: 600;
 }
 
+/* Header Simplified/Traditional Toggle */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  gap: 2px;
+}
+
+.lang-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.lang-btn:hover {
+  color: var(--foreground);
+}
+
+.lang-btn.is-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
 .icon-btn {
   width: 34px;
   height: 34px;

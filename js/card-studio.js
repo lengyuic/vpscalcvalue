@@ -14,6 +14,14 @@
     typeof module !== "undefined" && module.exports
       ? require("./phoebe-assets.js")
       : root.ValuNode;
+  const i18nMod =
+    typeof module !== "undefined" && module.exports
+      ? require("./i18n.js")
+      : root.ValuNode;
+
+  function tr(text, lang) {
+    return i18nMod && i18nMod.t ? i18nMod.t(text, lang) : text;
+  }
 
   const FONT_SANS = "'PingFang TC', 'PingFang SC', 'Noto Sans TC', 'Microsoft JhengHei', 'Microsoft YaHei', system-ui, -apple-system, sans-serif";
   const FONT_MONO = "'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace";
@@ -689,7 +697,7 @@
       ? `${meterGroup}\n    ${spec.mascot}`
       : `${spec.mascot}\n    ${meterGroup}`;
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="VPS 剩餘價值計算器 菲比啾比 ${spec.label} 交易卡片 - ${esc(rawTitle)}">
+    const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="VPS 剩餘價值計算器 菲比啾比 ${spec.label} 交易卡片 - ${esc(rawTitle)}">
   <title>VPS 剩餘價值計算器 · ${esc(rawTitle)} · ${esc(mainVal)}</title>
   <defs>
     <clipPath id="${spec.prefix}_ticket_clip"><path d="${TICKET_PATH}"/></clipPath>
@@ -765,6 +773,7 @@
 
   <path d="${TICKET_PATH}" fill="none" stroke="${spec.outerBorder}" stroke-width="2"/>
 </svg>`;
+    return tr(svgOut, opts.lang);
   }
 
   function buildCardUrl(origin, state, opts = {}) {
@@ -774,13 +783,14 @@
       opts.note ? ["note", opts.note] : null,
       opts.showSpecs === false ? ["specs", "0"] : null,
       opts.liveMode === false ? ["date", calcMod.formatDateISO(new Date())] : null,
+      opts.lang === "zh-Hans" || opts.lang === "sc" ? ["lang", "sc"] : null,
     ].filter(Boolean);
     const extraStr = calcMod.serializeQueryParams(extras);
     const path = `/card.svg?${baseQuery}${extraStr ? `&${extraStr}` : ""}`;
     return origin ? `${origin}${path}` : path;
   }
 
-  function buildListingPost(calc, state, format = "markdown", note = "", embedUrl = "", liveMode = true) {
+  function buildListingPost(calc, state, format = "markdown", note = "", embedUrl = "", liveMode = true, lang = null) {
     const currency = state.targetCurrency || "CNY";
     const isMulti = calc.validItems.length > 1;
     const first = calc.validItems[0];
@@ -813,7 +823,7 @@
 
     if (format === "bbcode") {
       const imgLine = embedUrl ? `[img]${embedUrl}[/img]\n\n` : "";
-      return `${imgLine}[b]${title}[/b]
+      return tr(`${imgLine}[b]${title}[/b]
 
 [list]
 [*]配置規格：${specs}
@@ -822,12 +832,12 @@
 [*]到期日期：${expStr}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）
 [*]剩餘價值：[b]${rem}[/b]（佔原價 ${calc.avgPercent.toFixed(2)}%）${hasResale ? `\n[*]轉讓報價：[color=#f97316][b]${resale}[/b][/color]（溢折價：${delta}）` : ""}
 [/list]${note ? `\n備註：${note}\n` : ""}
-由 VPS 剩餘價值計算器生成`;
+由 VPS 剩餘價值計算器生成`, lang);
     }
 
     if (format === "html") {
       const imgLine = embedUrl ? `<p><img src="${esc(embedUrl)}" alt="${cardLabel}" width="720" height="420" /></p>\n` : "";
-      return `${imgLine}<h3>${esc(title)}</h3>
+      return tr(`${imgLine}<h3>${esc(title)}</h3>
 <ul>
   <li><strong>配置規格</strong>：${esc(specs)}</li>
   <li><strong>線路標籤</strong>：${esc(traits)}</li>
@@ -835,11 +845,11 @@
   <li><strong>到期日期</strong>：${esc(expStr)}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）</li>
   <li><strong>剩餘價值</strong>：<strong>${esc(rem)}</strong>（佔原價 ${calc.avgPercent.toFixed(2)}%）</li>${hasResale ? `\n  <li><strong>轉讓報價</strong>：<strong>${esc(resale)}</strong>（溢折價：${esc(delta)}）</li>` : ""}
 </ul>${note ? `\n<blockquote>${esc(note)}</blockquote>` : ""}
-<p><em>由 VPS 剩餘價值計算器生成</em></p>`;
+<p><em>由 VPS 剩餘價值計算器生成</em></p>`, lang);
     }
 
     if (format === "text") {
-      return `${title}
+      return tr(`${title}
 ——————————————
 配置規格：${specs}
 線路標籤：${traits}
@@ -847,11 +857,11 @@
 到期日期：${expStr}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）
 剩餘價值：${rem}（${calc.avgPercent.toFixed(2)}%）${hasResale ? `\n轉讓報價：${resale}（溢折價：${delta}）` : ""}${note ? `\n備註：${note}` : ""}${embedUrl ? `\n卡片連結：${embedUrl}` : ""}
 ——————————————
-由 VPS 剩餘價值計算器生成`;
+由 VPS 剩餘價值計算器生成`, lang);
     }
 
     const mdImg = embedUrl ? `![${cardLabel}](${embedUrl})\n\n` : "";
-    return `${mdImg}### ${title}
+    return tr(`${mdImg}### ${title}
 
 - **配置規格**：${specs}
 - **線路標籤**：${traits}
@@ -859,7 +869,7 @@
 - **到期日期**：${expStr}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）
 - **剩餘價值**：**${rem}**（佔原價 ${calc.avgPercent.toFixed(2)}%）${hasResale ? `\n- **轉讓報價**：**${resale}**（溢折價：${delta}）` : ""}
 ${note ? `\n> ${note}\n` : ""}
-*由 VPS 剩餘價值計算器生成*`;
+*由 VPS 剩餘價值計算器生成*`, lang);
   }
 
   function svgToPngBlob(svgMarkup, scale = 2) {
