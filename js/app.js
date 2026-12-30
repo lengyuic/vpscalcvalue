@@ -24,6 +24,8 @@
     RollingNumber,
     escapeHTML,
     renderSegmentedGaugeSVG,
+    renderStampSVG,
+    renderSparkDots,
     renderEmptySceneSVG,
     spawnSparkBurst,
     CARD_THEMES,
@@ -88,6 +90,7 @@
     cardSpecs: true,
     postFormat: "markdown",
     wasEmpty: true,
+    lastVerdict: null,
   };
 
   let openCalId = null;
@@ -752,6 +755,7 @@
 
     if (calc.empty) {
       state.wasEmpty = true;
+      state.lastVerdict = null;
       heroRoller = null;
       card.innerHTML = `
         <div class="receipt-header">
@@ -801,9 +805,13 @@
 
     const meta = CURRENCIES[state.targetCurrency] || CURRENCIES.CNY;
     const parts = splitMoneyParts(calc.totalRemainingTarget, meta.decimals);
+    const verdictChanged = calc.verdict !== state.lastVerdict;
+    state.lastVerdict = calc.verdict;
 
     const needsFullRebuild = !$("#heroRollerEl", card) || isFreshDeal;
     if (needsFullRebuild) {
+      const isPrem = state.priceInputMode === "premium";
+      const curVal = isPrem ? state.premiumInput : state.resaleTotal;
       card.innerHTML = `
         <div class="receipt-edge ${isFreshDeal ? "printing" : ""}" id="receiptEdge"></div>
         <div class="receipt-header">
@@ -837,7 +845,24 @@
 
         <div class="receipt-vps-list" id="receiptVpsList" style="display:none;"></div>
         <div class="ticket-divider"></div>
-        <div class="summary-strip" id="summaryStrip"></div>
+
+        <div class="receipt-resale-box">
+          <div class="receipt-resale-head">
+            <label class="field-label" for="receiptResaleInput" id="receiptResaleLabel">${isPrem ? `溢價${state.premiumUnit === "pct" ? "比例 (%)" : `金額 (${meta.symbol})`}` : "轉賣售價（選填）"}</label>
+            <button type="button" class="text-btn" id="receiptModeToggle" style="padding:1px 6px;font-size:11.5px;">${isPrem ? "⇄ 按售價填" : "⇄ 按溢價填"}</button>
+          </div>
+          <div class="receipt-resale-input-wrap ${isPrem ? "has-unit" : ""}" id="receiptResaleWrap">
+            <input type="number" step="any" id="receiptResaleInput" class="input-box mono" value="${escapeHTML(curVal)}" placeholder="${isPrem ? "正數溢價、負數折價" : "填入售價即可自動算溢折價與蓋章"}" />
+            <div class="input-meta-right" id="receiptUnitWrap" style="display:${isPrem ? "block" : "none"};">
+              <div class="unit-toggle">
+                <button type="button" class="${state.premiumUnit === "amt" ? "is-active" : ""}" data-rpunit="amt" id="rpUnitAmt">${meta.symbol}</button>
+                <button type="button" class="${state.premiumUnit === "pct" ? "is-active" : ""}" data-rpunit="pct" id="rpUnitPct">%</button>
+              </div>
+            </div>
+          </div>
+          <div class="resale-result-slot" id="resaleResultSlot"></div>
+        </div>
+
         <div id="missingPromptWrap"></div>
         <div id="tipBoxWrap"></div>
 
@@ -861,6 +886,7 @@
       }
 
       bindReceiptActions(card);
+      bindInlineResaleControls(card);
       $("#ringGaugeWrap", card)?.addEventListener("click", (ev) => {
         const g = ev.currentTarget;
         g.classList.remove("is-bounced");
@@ -872,6 +898,13 @@
       card.classList.remove("flash");
       void card.offsetWidth;
       card.classList.add("flash");
+      // Keep currency symbol & label synced when target currency changes
+      const rpAmt = $("#rpUnitAmt", card);
+      if (rpAmt) rpAmt.textContent = meta.symbol;
+      const lbl = $("#receiptResaleLabel", card);
+      if (lbl && state.priceInputMode === "premium") {
+        lbl.textContent = `溢價${state.premiumUnit === "pct" ? "比例 (%)" : `金額 (${meta.symbol})`}`;
+      }
     }
 
     heroRoller.set(parts.text, { prefix: `${parts.sign}${meta.symbol}`, animate: true });
@@ -928,17 +961,63 @@
       vList.style.display = "none";
     }
 
-    const monthlyCost = calc.totalDailyTarget * 30;
-    $("#summaryStrip", card).innerHTML = `
-      <div class="summary-row">
-        <span class="label">折合月均成本</span>
-        <span class="val">${formatMoney(monthlyCost, state.targetCurrency)} / 月</span>
-      </div>
-      <div class="summary-row">
-        <span class="label">參考交易區間（90% – 115%）</span>
-        <span class="val" style="color:var(--primary);">${formatMoney(calc.totalRemainingTarget * 0.9, state.targetCurrency)} – ${formatMoney(calc.totalRemainingTarget * 1.15, state.targetCurrency)}</span>
-      </div>
-    `;
+    const slot = $("#resaleResultSlot", card);
+    if (calc.resalePrice !== null) {
+      const deltaCls =
+        calc.verdict === "profit" ? "is-profit" : calc.verdict === "discount" ? "is-discount" : "is-flat";
+      const deltaWord = calc.verdict === "profit" ? "溢價" : calc.verdict === "discount" ? "折價" : "平價";
+      const sparkColor =
+        calc.verdict === "profit"
+          ? "var(--stamp-red)"
+          : calc.verdict === "discount"
+            ? "var(--stamp-green)"
+            : "var(--stamp-amber)";
+      const todayDot = formatDateISO(new Date()).replace(/-/g, ".");
+      const shouldSlam = isFreshDeal || verdictChanged;
+
+      slot.innerHTML = `
+        <div class="stamp-float stamp-wrap ${shouldSlam ? "stamp-in" : ""}" id="receiptStamp" title="點擊重蓋印章" style="transform:rotate(-13deg);">
+          ${renderStampSVG(calc.verdict, formatMoney(calc.premium, state.targetCurrency, true), todayDot)}
+          ${renderSparkDots(sparkColor)}
+        </div>
+        <div class="summary-row">
+          <span class="label">轉讓總價</span>
+          <span class="val">${formatMoney(calc.resalePrice, state.targetCurrency)}</span>
+        </div>
+        <div class="resale-delta ${deltaCls}">
+          <span style="font-size:13px;font-weight:700;">${deltaWord}</span>
+          <span class="val">${formatMoney(calc.premium, state.targetCurrency, true)} <small style="font-size:11.5px;">${calc.premiumPct >= 0 ? "+" : ""}${calc.premiumPct.toFixed(2)}%</small></span>
+        </div>
+      `;
+
+      const stampEl = $("#receiptStamp", slot);
+      const triggerStamp = () => {
+        stampEl.classList.remove("stamp-in");
+        const sp = $(".sparks", stampEl);
+        sp?.classList.remove("burst");
+        void stampEl.offsetWidth;
+        stampEl.classList.add("stamp-in");
+        sp?.classList.add("burst");
+        const r = stampEl.getBoundingClientRect();
+        spawnSparkBurst(r.left + r.width / 2, r.top + r.height / 2, 10);
+      };
+      if (shouldSlam) requestAnimationFrame(() => $(".sparks", stampEl)?.classList.add("burst"));
+      stampEl.addEventListener("click", triggerStamp);
+    } else {
+      const monthlyCost = calc.totalDailyTarget * 30;
+      slot.innerHTML = `
+        <div class="summary-strip">
+          <div class="summary-row">
+            <span class="label">折合月均成本</span>
+            <span class="val">${formatMoney(monthlyCost, state.targetCurrency)} / 月</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">參考交易區間（90% – 115%）</span>
+            <span class="val" style="color:var(--primary);">${formatMoney(calc.totalRemainingTarget * 0.9, state.targetCurrency)} – ${formatMoney(calc.totalRemainingTarget * 1.15, state.targetCurrency)}</span>
+          </div>
+        </div>
+      `;
+    }
 
     const mw = $("#missingPromptWrap", card);
     if (calc.missingItems.length > 0) {
@@ -974,6 +1053,46 @@
     });
   }
 
+  function bindInlineResaleControls(card) {
+    const inp = $("#receiptResaleInput", card);
+    const toggleBtn = $("#receiptModeToggle", card);
+    const unitWrap = $("#receiptUnitWrap", card);
+    const wrap = $("#receiptResaleWrap", card);
+    const labelEl = $("#receiptResaleLabel", card);
+
+    inp?.addEventListener("input", (e) => {
+      if (state.priceInputMode === "total") state.resaleTotal = e.target.value;
+      else state.premiumInput = e.target.value;
+      updateReceipt();
+      syncURL();
+    });
+
+    toggleBtn?.addEventListener("click", () => {
+      state.priceInputMode = state.priceInputMode === "total" ? "premium" : "total";
+      const isPrem = state.priceInputMode === "premium";
+      const sym = CURRENCIES[state.targetCurrency]?.symbol || "¥";
+      toggleBtn.textContent = isPrem ? "⇄ 按售價填" : "⇄ 按溢價填";
+      labelEl.textContent = isPrem ? `溢價${state.premiumUnit === "pct" ? "比例 (%)" : `金額 (${sym})`}` : "轉賣售價（選填）";
+      unitWrap.style.display = isPrem ? "block" : "none";
+      wrap.classList.toggle("has-unit", isPrem);
+      inp.value = isPrem ? state.premiumInput : state.resaleTotal;
+      inp.placeholder = isPrem ? "正數溢價、負數折價" : "填入售價即可自動算溢折價與蓋章";
+      updateReceipt();
+      syncURL();
+    });
+
+    $$("[data-rpunit]", card).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.premiumUnit = btn.dataset.rpunit;
+        $$("[data-rpunit]", card).forEach((b) => b.classList.toggle("is-active", b === btn));
+        const sym = CURRENCIES[state.targetCurrency]?.symbol || "¥";
+        labelEl.textContent = `溢價${state.premiumUnit === "pct" ? "比例 (%)" : `金額 (${sym})`}`;
+        updateReceipt();
+        syncURL();
+      });
+    });
+  }
+
   function bindReceiptActions(card) {
     $("#fillDemoBtn", card)?.addEventListener("click", (ev) => {
       spawnSparkBurst(ev.clientX || window.innerWidth * 0.72, ev.clientY || 460, 14);
@@ -988,7 +1107,8 @@
           traits: ["CN2 GIA", "三網優化", "傳家寶"],
         }),
       ];
-      state.resaleTotal = "";
+      state.priceInputMode = "total";
+      state.resaleTotal = "349";
       state.premiumInput = "";
       renderFormList();
       updateReceipt();
@@ -998,6 +1118,7 @@
 
     $("#resetBtn", card)?.addEventListener("click", () => {
       state.items = [makeItem()];
+      state.priceInputMode = "total";
       state.resaleTotal = "";
       state.premiumInput = "";
       state.useCustomRate = false;
@@ -1294,7 +1415,10 @@
     if (restored.targetCurrency && CURRENCIES[restored.targetCurrency]) {
       state.targetCurrency = restored.targetCurrency;
     }
+    if (restored.priceInputMode) state.priceInputMode = restored.priceInputMode;
     if (restored.resaleTotal !== undefined) state.resaleTotal = restored.resaleTotal;
+    if (restored.premiumInput !== undefined) state.premiumInput = restored.premiumInput;
+    if (restored.premiumUnit) state.premiumUnit = restored.premiumUnit;
     if (restored.useCustomRate) {
       state.useCustomRate = true;
       state.customRate = restored.customRate;

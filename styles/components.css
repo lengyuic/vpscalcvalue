@@ -946,18 +946,117 @@
 .ticket-divider::before { left: -8px; }
 .ticket-divider::after { right: -8px; }
 
+/* Compact Inline Resale & Premium Block inside Receipt */
+.receipt-resale-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.receipt-resale-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.receipt-resale-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.receipt-resale-input-wrap .input-box {
+  height: 38px;
+  font-size: 13px;
+}
+
+.receipt-resale-input-wrap.has-unit .input-box {
+  padding-right: 84px;
+}
+
+.input-meta-right {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.unit-toggle {
+  display: inline-flex;
+  background: var(--secondary);
+  border-radius: 7px;
+  padding: 2px;
+  border: 1px solid var(--border);
+}
+
+.unit-toggle button {
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+
+.unit-toggle button.is-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.resale-result-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.stamp-float {
+  position: absolute;
+  top: -16px;
+  right: -4px;
+  z-index: 4;
+}
+
+.resale-delta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 11px;
+}
+
+.resale-delta .val {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.resale-delta.is-profit {
+  background: var(--profit-bg);
+  color: var(--profit);
+}
+.resale-delta.is-discount {
+  background: var(--discount-bg);
+  color: var(--discount);
+}
+.resale-delta.is-flat {
+  background: var(--flat-bg);
+  color: var(--flat);
+}
+
 /* Valuation Summary Strip */
 .summary-strip {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .summary-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .summary-row .label { color: var(--muted-foreground); }
