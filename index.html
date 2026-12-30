@@ -74,6 +74,26 @@
           </div>
         </div>
         <div class="vps-list" id="vpsList"></div>
+
+        <!-- Compact Inline Resale / Premium Input inside Left Panel -->
+        <div class="left-resale-bar" id="leftResaleBar">
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="resaleValueInput" id="resaleLabel">轉賣售價 <span class="field-opt">選填 · 填入即可算溢折價</span></label>
+              <button type="button" class="text-btn" id="togglePriceInputMode" style="padding:1px 6px;font-size:11.5px;">⇄ 按溢價填</button>
+            </div>
+            <div class="input-with-meta" id="resaleInputWrap">
+              <input type="number" step="any" id="resaleValueInput" class="input-box mono" placeholder="例如 349（留空僅計算剩餘價值）" />
+              <div class="input-meta-right" id="premiumUnitWrap" style="display:none;">
+                <div class="unit-toggle">
+                  <button type="button" class="is-active" data-punit="amt" id="pUnitAmt">¥</button>
+                  <button type="button" data-punit="pct" id="pUnitPct">%</button>
+                </div>
+              </div>
+            </div>
+            <div class="field-hint" id="resaleFormulaHint">留空僅計算剩餘價值</div>
+          </div>
+        </div>
       </div>
 
       <!-- Right Column: Sticky Live Receipt -->
