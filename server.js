@@ -83,7 +83,7 @@ async function handleDynamicCard(reqUrl, res) {
     note: params.get("note") || "",
     showSpecs: params.get("specs") !== "0",
     liveMode: !lockDateStr,
-    lang: params.get("lang") === "sc" ? "zh-Hans" : "zh-Hant",
+    lang: params.get("lang") === "tc" ? "zh-Hant" : "zh-Hans",
     refDate,
   });
 

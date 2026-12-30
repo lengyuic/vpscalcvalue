@@ -783,7 +783,7 @@
       opts.note ? ["note", opts.note] : null,
       opts.showSpecs === false ? ["specs", "0"] : null,
       opts.liveMode === false ? ["date", calcMod.formatDateISO(new Date())] : null,
-      opts.lang === "zh-Hans" || opts.lang === "sc" ? ["lang", "sc"] : null,
+      opts.lang === "zh-Hant" || opts.lang === "tc" ? ["lang", "tc"] : null,
     ].filter(Boolean);
     const extraStr = calcMod.serializeQueryParams(extras);
     const path = `/card.svg?${baseQuery}${extraStr ? `&${extraStr}` : ""}`;

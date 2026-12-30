@@ -46,7 +46,7 @@
     CHAR_MAP[TC[i]] = SC[i];
   }
 
-  let currentLang = "zh-Hant"; // "zh-Hant" | "zh-Hans"
+  let currentLang = "zh-Hans"; // Default: Simplified Chinese ("zh-Hans" | "zh-Hant")
 
   function toSimplified(input) {
     if (!input) return input;

@@ -1205,12 +1205,18 @@
     $("#cardModal").classList.remove("is-open");
   }
 
+  function updateLangButton() {
+    const btn = $("#langToggle");
+    if (!btn) return;
+    const isSc = getLang() === "zh-Hans";
+    btn.textContent = isSc ? "简" : "繁";
+    btn.title = isSc ? "切换为繁体中文" : "切換為簡體中文";
+  }
+
   function switchLanguage(nextLang, notify = false) {
     const active = setLang(nextLang);
     safeSetStorage("vn_lang", active);
-    $$("[data-lang]", $("#langToggle")).forEach((b) =>
-      b.classList.toggle("is-active", b.dataset.lang === active)
-    );
+    updateLangButton();
     applyLangToDOM(document.body);
     renderFormList();
     updateReceipt();
@@ -1226,11 +1232,9 @@
   function wireStaticControls() {
     $("#themeToggle").addEventListener("click", toggleTheme);
 
-    $$("[data-lang]", $("#langToggle")).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.lang === getLang()) return;
-        switchLanguage(btn.dataset.lang, true);
-      });
+    $("#langToggle").addEventListener("click", () => {
+      const next = getLang() === "zh-Hans" ? "zh-Hant" : "zh-Hans";
+      switchLanguage(next, true);
     });
 
     const fxBtn = $("#fxPillBtn");
@@ -1474,10 +1478,8 @@
     updateThemeIcon();
 
     const savedLang = safeGetStorage("vn_lang");
-    if (savedLang === "zh-Hans") setLang("zh-Hans");
-    $$("[data-lang]", $("#langToggle")).forEach((b) =>
-      b.classList.toggle("is-active", b.dataset.lang === getLang())
-    );
+    setLang(savedLang === "zh-Hant" ? "zh-Hant" : "zh-Hans");
+    updateLangButton();
 
     wireStaticControls();
     restoreFromURL();
