@@ -1,0 +1,9 @@
+# Exclude server/config files from public Cloudflare Workers Static Assets
+worker.js
+wrangler.jsonc
+server.js
+README.md
+.assetsignore
+.git
+.gitignore
+node_modules

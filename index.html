@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark" data-intro>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPS 剩餘價值計算器</title>
+  <meta name="description" content="高顏值動態 VPS 剩餘價值計算器，支援滾動數字動畫、多台打包估值、即時匯率與 8 套菲比啾比動態交易卡片及論壇交易帖生成。" />
+  <link rel="icon" type="image/png" href="assets/phoebe/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/phoebe/favicon.png" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/animations.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="site-header" data-enter style="--enter:0">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="brandHome" aria-label="VPS 剩餘價值計算器首頁">
+        <span class="brand-mark" aria-hidden="true" style="background:none;box-shadow:none;overflow:visible;">
+          <img src="assets/phoebe/classic.png" alt="VPS 剩餘價值計算器" width="38" height="39" style="display:block;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(245,158,11,0.35));" />
+        </span>
+        <span class="brand-title">
+          <span class="brand-name">VPS 剩餘價值計算器</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <label class="currency-pill" title="切換結算顯示幣種">
+          <span class="currency-pill-label">結算</span>
+          <select id="targetCurrencySelect" class="currency-pill-select" aria-label="結算幣種"></select>
+        </label>
+
+        <div class="fx-anchor">
+          <button type="button" class="fx-pill" id="fxPillBtn" aria-expanded="false" title="檢視與切換即時匯率來源">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span class="fx-label">匯率</span>
+            <strong id="headerFxText">1 USD = 7.2450 CNY</strong>
+          </button>
+          <div class="fx-popover float-panel" id="fxPopover"></div>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="切換淺色/深色主題" title="切換淺色 / 深色">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="top">
+    <header class="page-hero" data-enter style="--enter:0">
+      <div class="page-hero-left">
+        <h1>VPS 剩餘價值計算器</h1>
+        <p>依實際計費週期與線上即時匯率精準折算殘值，一鍵產生菲比啾比動態交易卡片與論壇交易帖。</p>
+      </div>
+      <div class="page-hero-pills">
+        <span class="hero-pill">多源即時匯率</span>
+        <span class="hero-pill">多台打包估值</span>
+        <span class="hero-pill">8 套菲比啾比卡</span>
+      </div>
+    </header>
+
+    <section class="workspace-grid" id="workspaceGrid">
+      <!-- Left Column: Server Configurator -->
+      <div class="panel-card surface server-section" id="serverSection" data-enter style="--enter:1">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-dot" aria-hidden="true"></span>
+            <span>伺服器參數</span>
+            <span class="section-badge" id="serverCountBadge">1 台</span>
+          </div>
+          <div class="section-head-actions">
+            <button type="button" class="text-btn muted" id="collapseAllBtn" style="display:none;">全部收起</button>
+            <button type="button" class="text-btn" id="addServerBtn">+ 新增一台</button>
+          </div>
+        </div>
+        <div class="vps-list" id="vpsList"></div>
+      </div>
+
+      <!-- Right Column: Sticky Live Receipt -->
+      <aside class="receipt-col" data-enter style="--enter:2">
+        <div class="receipt-card surface" id="receiptCard"></div>
+      </aside>
+    </section>
+
+    <section class="info-strip" data-enter style="--enter:3" aria-label="估值說明與交易參考">
+      <article class="info-card surface">
+        <div class="info-card-head">
+          <span class="info-icon mono">%</span>
+          <h3>精準週期演算法</h3>
+        </div>
+        <p>核心公式：<span class="mono">原價 ÷ 實際週期天數 × 剩餘天數</span>。依到期日回推真實計費天數，支援月付時分精算與跨週期預付。</p>
+      </article>
+      <article class="info-card surface">
+        <div class="info-card-head">
+          <span class="info-icon mono">FX</span>
+          <h3>多幣種即時換算</h3>
+        </div>
+        <p>自動向公開匯率來源取得最新中間價，並可在右上角切換結算幣種（CNY / TWD / USD 等）、購結匯或手動自訂匯率。</p>
+      </article>
+      <article class="info-card surface">
+        <div class="info-card-head">
+          <span class="info-icon mono">✓</span>
+          <h3>二手轉讓核對提醒</h3>
+        </div>
+        <p>交易前建議核對帳單實付折後價、是否帶原郵或需 Push 過戶費，以及 IP 解鎖狀態與當月剩餘流量，減少交易爭議。</p>
+      </article>
+    </section>
+
+    <footer class="site-footer" data-enter style="--enter:3">
+      <div>核心公式：<span class="mono">剩餘價值 = 購買價格 ÷ 週期總天數 × 剩餘天數</span> · 純本地計算，不上傳任何帳單資料</div>
+      <div class="footer-links">
+        <span>VPS 剩餘價值計算器</span>
+        <span>·</span>
+        <span>支援 URL 狀態分享與動態卡片</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Trade Card & Forum Post Studio Modal -->
+  <div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <h2 id="cardModalTitle">生成交易卡片</h2>
+          <div class="seg-group" style="padding:3px;">
+            <button type="button" class="seg-btn is-active" data-mtab="card" style="padding:5px 14px;font-size:12.5px;">動態卡片</button>
+            <button type="button" class="seg-btn" data-mtab="post" style="padding:5px 14px;font-size:12.5px;">論壇交易帖</button>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeCardModal" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div id="modalCardPane" class="modal-body-grid">
+        <div class="card-stage" id="cardStage">
+          <div class="card-tilt" id="cardTilt"></div>
+          <div class="stage-bar">
+            <span class="stage-meta mono">720 × 420 SVG · 菲比啾比系列</span>
+            <button type="button" class="text-btn muted" id="replayCardBtn">↻ 重播動效</button>
+          </div>
+        </div>
+
+        <div class="modal-controls">
+          <div class="field">
+            <div class="field-label-row">
+              <span class="field-label">卡片主題</span>
+              <span class="field-opt">8 套菲比啾比</span>
+            </div>
+            <div class="theme-swatches" id="themeSwatches"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="cardNoteInput">卡片附言 <span class="field-opt">選填</span></label>
+            <input type="text" id="cardNoteInput" class="input-box" maxlength="40" placeholder="例如：帶原郵出，包 Push 手續費" />
+          </div>
+
+          <div class="modal-toggles">
+            <label class="mini-switch" title="開啟後直連不鎖定日期，部署動態伺服器後每天自動依當日重算剩餘天數">
+              <input type="checkbox" id="cardLiveToggle" checked />
+              <span class="switch-track"></span>
+              <span>每天自動更新</span>
+            </label>
+            <label class="mini-switch">
+              <input type="checkbox" id="cardSpecsToggle" checked />
+              <span class="switch-track"></span>
+              <span>顯示配置徽章</span>
+            </label>
+          </div>
+
+          <div class="live-hint-box" id="cardLiveHint"></div>
+
+          <div class="export-grid">
+            <button type="button" class="btn-primary" id="downloadPngBtn" style="grid-column:1 / -1;">下載高清 PNG（2×）</button>
+            <button type="button" class="btn-ghost" id="downloadSvgBtn">下載 SVG</button>
+            <button type="button" class="btn-ghost" id="copyPngBtn">複製圖片</button>
+            <button type="button" class="btn-ghost" id="copyMdEmbedBtn">複製 Markdown 圖</button>
+            <button type="button" class="btn-ghost" id="copyBbEmbedBtn">複製 BBCode 圖</button>
+            <button type="button" class="btn-ghost" id="copyHtmlEmbedBtn">複製 HTML 圖</button>
+            <button type="button" class="btn-ghost" id="copyCardUrlBtn">複製動態直連</button>
+            <button type="button" class="btn-ghost" id="copyShareUrlBtn" style="grid-column:1 / -1;">複製計算器分享連結</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modalPostPane" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+          <div class="seg-group">
+            <button type="button" class="seg-btn is-active" data-postfmt="markdown" style="padding:5px 14px;">Markdown</button>
+            <button type="button" class="seg-btn" data-postfmt="bbcode" style="padding:5px 14px;">BBCode</button>
+            <button type="button" class="seg-btn" data-postfmt="html" style="padding:5px 14px;">HTML</button>
+            <button type="button" class="seg-btn" data-postfmt="text" style="padding:5px 14px;">純文字</button>
+          </div>
+          <button type="button" class="btn-primary" id="copyPostBtn" style="flex:0 0 auto;height:36px;padding:0 18px;">一鍵複製內容</button>
+        </div>
+        <textarea class="post-textarea" id="postTextarea" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="js/rates.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/roller.js"></script>
+  <script src="js/phoebe-assets.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/card-studio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

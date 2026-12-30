@@ -1,0 +1,227 @@
+/* ValuNode — Design Tokens (Light Ivory Paper & Dark Obsidian Amber) */
+:root {
+  --font-sans: "Inter", system-ui, -apple-system, "PingFang TC", "PingFang SC", "Noto Sans TC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-stamp: "Kaiti TC", "Kaiti SC", "STKaiti", "BiauKai", "DFKai-SB", "Noto Serif TC", serif;
+
+  /* Timing & Easing */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-snappy: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --dur-fast: 0.14s;
+  --dur-base: 0.24s;
+  --dur-slow: 0.44s;
+
+  /* Light Theme — Warm Alabaster & Studio Paper */
+  --background: #f8f6f2;
+  --bg-aura-1: rgba(245, 124, 32, 0.10);
+  --bg-aura-2: rgba(16, 185, 129, 0.07);
+  --dot-color: rgba(120, 96, 72, 0.10);
+  --card: #ffffff;
+  --popover: #fffefd;
+  --secondary: #f3eee7;
+  --muted: #f5f1eb;
+  --accent: #fff1e2;
+  --accent-foreground: #b84a00;
+  --foreground: #1b1917;
+  --card-foreground: #1b1917;
+  --muted-foreground: #6e655d;
+  --money-dec: rgba(27, 25, 23, 0.52);
+
+  /* Brand Accent — Luminous Amber Coral */
+  --primary: #ea6615;
+  --primary-bright: #ff8c2e;
+  --primary-hover: #d85a0d;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(234, 102, 21, 0.11);
+  --primary-glow: rgba(234, 102, 21, 0.34);
+  --accent-gold: #f5b942;
+  --accent-mint: #10b981;
+
+  --border: #e8e1d8;
+  --input: #dcd3c8;
+  --input-bg: #fbf9f6;
+
+  /* Semantic Valuation Status */
+  --tier-high: #10b981;
+  --tier-mid: #f59e0b;
+  --tier-low: #ef4444;
+  --profit: #d9381e;
+  --profit-bg: #fff0ec;
+  --discount: #15803d;
+  --discount-bg: #eafbf0;
+  --flat: #b45309;
+  --flat-bg: #fef7e0;
+  --stamp-red: #dc2f1c;
+  --stamp-green: #15803d;
+  --stamp-amber: #d97706;
+
+  /* Elevation */
+  --shadow-surface: 0 0 0 1px rgba(27, 25, 23, 0.055), 0 2px 6px rgba(27, 25, 23, 0.035), 0 12px 30px -14px rgba(120, 72, 24, 0.12);
+  --shadow-float: 0 0 0 1px rgba(27, 25, 23, 0.08), 0 6px 16px -4px rgba(27, 25, 23, 0.09), 0 20px 44px -12px rgba(27, 25, 23, 0.18);
+  --shadow-header: 0 1px 0 rgba(234, 102, 21, 0.12), 0 8px 24px -14px rgba(27, 25, 23, 0.10);
+  --header-bg: rgba(248, 246, 242, 0.84);
+  --notch-bg: #f8f6f2;
+  --sheen-color: rgba(255, 255, 255, 0.72);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  color-scheme: light;
+}
+
+:root.dark {
+  /* Dark Theme — Warm Obsidian Studio */
+  --background: #101114;
+  --bg-aura-1: rgba(249, 115, 22, 0.11);
+  --bg-aura-2: rgba(16, 185, 129, 0.06);
+  --dot-color: rgba(255, 206, 150, 0.065);
+  --card: #181a1f;
+  --popover: #20232a;
+  --secondary: #22262e;
+  --muted: #22262e;
+  --accent: #312319;
+  --accent-foreground: #ffbe80;
+  --foreground: #f4f1ec;
+  --card-foreground: #f4f1ec;
+  --muted-foreground: #9d9992;
+  --money-dec: rgba(244, 241, 236, 0.54);
+
+  --primary: #f97316;
+  --primary-bright: #fb923c;
+  --primary-hover: #ff8533;
+  --primary-foreground: #190d04;
+  --primary-soft: rgba(249, 115, 22, 0.16);
+  --primary-glow: rgba(249, 115, 22, 0.42);
+  --accent-gold: #fbbf24;
+  --accent-mint: #34d399;
+
+  --border: #2c303a;
+  --input: #3b404d;
+  --input-bg: #13151a;
+
+  --tier-high: #34d399;
+  --tier-mid: #fbbf24;
+  --tier-low: #f87171;
+  --profit: #ff6b4e;
+  --profit-bg: rgba(251, 90, 60, 0.16);
+  --discount: #34d399;
+  --discount-bg: rgba(16, 185, 129, 0.16);
+  --flat: #fbbf24;
+  --flat-bg: rgba(245, 158, 11, 0.16);
+  --stamp-red: #fb583c;
+  --stamp-green: #34d399;
+  --stamp-amber: #fbbf24;
+
+  --shadow-surface: 0 0 0 1px rgba(255, 255, 255, 0.055), 0 2px 6px rgba(0, 0, 0, 0.36), 0 14px 34px -12px rgba(0, 0, 0, 0.68);
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 20px -4px rgba(0, 0, 0, 0.52), 0 24px 50px -12px rgba(0, 0, 0, 0.8);
+  --shadow-header: 0 1px 0 rgba(249, 115, 22, 0.13), 0 8px 26px -12px rgba(0, 0, 0, 0.66);
+  --header-bg: rgba(16, 17, 20, 0.82);
+  --notch-bg: #101114;
+  --sheen-color: rgba(255, 232, 204, 0.16);
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 720px 440px at 8% -6%, var(--bg-aura-1), transparent 68%),
+    radial-gradient(ellipse 620px 400px at 94% 6%, var(--bg-aura-2), transparent 66%),
+    radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+  color: var(--foreground);
+  line-height: 1.5;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--input); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp-font {
+  font-family: var(--font-stamp);
+}
+
+.surface {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-surface);
+}
+
+.float-panel {
+  background: var(--popover);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }

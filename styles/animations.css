@@ -1,0 +1,433 @@
+/* ValuNode — Motion & Micro-Interaction Animations */
+
+/* 1. Staggered Page Intro */
+html[data-intro] [data-enter] {
+  animation: vn-enter 540ms var(--ease-snappy) both;
+  animation-delay: calc(var(--enter, 0) * 65ms + 30ms);
+}
+
+@keyframes vn-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 2. Rolling Odometer Digits */
+.roller {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.roller-prefix,
+.roller-suffix {
+  opacity: 0.88;
+  margin-right: 0.04em;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.roller-prefix { color: var(--primary); }
+
+.roller-suffix {
+  margin-right: 0;
+  margin-left: 0.08em;
+  font-size: 0.62em;
+  opacity: 0.72;
+}
+
+.roller-slot {
+  position: relative;
+  display: inline-block;
+  height: 1.16em;
+  overflow: hidden;
+  vertical-align: -0.1em;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  transition: width 0.34s var(--ease-out), opacity 0.25s ease;
+}
+
+.roller-slot.is-dec { color: var(--money-dec); }
+
+.roller-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transition: transform 0.56s var(--ease-snappy);
+}
+
+.roller-reel > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.16em;
+  line-height: 1.16em;
+}
+
+.roller-char {
+  display: inline-block;
+  height: 1.16em;
+  line-height: 1.16em;
+  vertical-align: -0.1em;
+  width: 0.34em;
+  text-align: center;
+}
+.roller-char.is-dec { color: var(--money-dec); }
+
+/* 3. Receipt Peel-In, Print Ribbon Edge, Mouse Spotlight & Flash */
+[data-deal] {
+  animation: receipt-peel 0.62s var(--ease-snappy) 30ms both;
+  transform-origin: top center;
+}
+
+@keyframes receipt-peel {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) rotateX(10deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+.receipt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 80%) var(--my, 12%), rgba(249, 115, 22, 0.11), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.receipt-card:hover::before { opacity: 1; }
+.receipt-card > * { position: relative; z-index: 1; }
+
+.receipt-edge {
+  height: 4px;
+  border-radius: 99px;
+  background-image: linear-gradient(90deg, var(--primary) 0%, var(--primary-bright) 48%, var(--accent-gold) 72%, transparent 72%, transparent 100%);
+  background-size: 26px 4px;
+  background-repeat: repeat-x;
+  opacity: 0.32;
+  margin-bottom: 14px;
+}
+
+.receipt-edge.printing {
+  opacity: 1;
+  box-shadow: 0 0 14px var(--primary-glow);
+  animation: ribbon-feed 0.78s linear 0.08s both;
+}
+
+@keyframes ribbon-feed {
+  0% { background-position: 0 0; opacity: 1; }
+  80% { background-position: 104px 0; opacity: 1; }
+  100% { background-position: 130px 0; opacity: 0.38; }
+}
+
+.flash {
+  animation: card-flash 0.75s var(--ease-out);
+}
+
+@keyframes card-flash {
+  0% { box-shadow: inset 0 0 0 1.5px var(--primary-glow), 0 0 28px -6px var(--primary-glow); }
+  100% { box-shadow: inset 0 0 0 1px transparent, 0 0 0 0 transparent; }
+}
+
+@keyframes input-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}
+
+.shake-focus {
+  animation: input-shake 0.42s var(--ease-out), card-flash 0.9s var(--ease-out);
+}
+
+/* 4. Segmented Precision Ring Gauge */
+.ring-gauge-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.25s var(--ease-spring);
+}
+.ring-gauge-wrap:hover { transform: scale(1.06); }
+.ring-gauge-wrap.is-bounced { animation: gauge-bounce 0.48s var(--ease-spring); }
+
+@keyframes gauge-bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.16, 0.88) rotate(-6deg); }
+  62% { transform: scale(0.95, 1.08) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.gauge-seg {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.36s ease, opacity 0.36s ease;
+}
+
+.gauge-seg.is-lit {
+  animation: seg-pop 0.42s var(--ease-spring) both;
+  animation-delay: calc(var(--seg-i, 0) * 42ms);
+}
+
+@keyframes seg-pop {
+  0% { opacity: 0.2; transform: scale(0.75); }
+  68% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 5. Liquid Shimmer Progress Bar */
+.liquid-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-bright) 58%, var(--accent-gold) 100%);
+  overflow: hidden;
+  transition: width 0.65s var(--ease-snappy), background 0.35s ease;
+}
+
+.liquid-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  background-size: 140px 100%;
+  animation: liquid-sheen 2.4s linear infinite;
+}
+
+@keyframes liquid-sheen {
+  0% { background-position: -140px 0; }
+  100% { background-position: 280px 0; }
+}
+
+/* 6. Wax / Rubber Stamp Slam & Spark Burst */
+.stamp-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  z-index: 3;
+}
+
+.stamp-in {
+  animation: stamp-slam 0.54s var(--ease-out) both;
+  transform-origin: center;
+}
+
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.92) rotate(-26deg);
+    filter: blur(2.5px);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(0.88) rotate(-9deg);
+    filter: blur(0);
+  }
+  68% { transform: scale(1.06) rotate(-15deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-13deg); }
+}
+
+.sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparks i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50% 50% 50% 0;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  opacity: 0;
+}
+
+.sparks.burst i {
+  animation: spark-fly 0.64s var(--ease-out) 0.18s both;
+}
+
+@keyframes spark-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--ang)) translateX(20px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--ang)) translateX(var(--dist, 64px)) scale(0.15);
+  }
+}
+
+.spark-particle {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 220;
+  animation: particle-pop 0.68s cubic-bezier(0.18, 0.85, 0.25, 1) forwards;
+}
+
+@keyframes particle-pop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.1);
+  }
+}
+
+/* 7. Live LED Ping */
+.led-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-mint);
+  flex-shrink: 0;
+}
+.led-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-mint);
+  animation: led-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes led-ping {
+  0% { transform: scale(1); opacity: 0.72; }
+  75%, 100% { transform: scale(3.3); opacity: 0; }
+}
+
+/* 8. Empty Receipt Skeleton */
+.empty-paper {
+  position: relative;
+  background: var(--input-bg);
+  border-radius: 14px 14px 0 0;
+  padding: 18px 18px 26px;
+  border-top: 3px solid var(--primary);
+  animation: ep-feed 0.76s var(--ease-out) both;
+}
+
+.empty-paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 10px;
+  background: radial-gradient(circle at 7px 10px, transparent 5px, var(--input-bg) 5.5px) 0 0 / 14px 10px repeat-x;
+}
+
+@keyframes ep-feed {
+  from { clip-path: inset(0 0 100% 0); opacity: 0.5; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+.skel-line {
+  position: relative;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+.skel-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--sheen-color), transparent);
+  animation: shimmer-x 2.3s linear infinite;
+}
+@keyframes shimmer-x {
+  0% { transform: translateX(-100%); }
+  65%, 100% { transform: translateX(180%); }
+}
+
+.ep-stamp-mini {
+  animation: ep-thump 6s var(--ease-spring) infinite;
+}
+@keyframes ep-thump {
+  0%, 10%, 100% { transform: rotate(-14deg) scale(1); opacity: 0.78; }
+  14% { transform: rotate(-22deg) scale(1.26); opacity: 0.96; }
+  18% { transform: rotate(-11deg) scale(0.92); opacity: 1; }
+  22% { transform: rotate(-14deg) scale(1); opacity: 0.82; }
+}
+
+/* 9. Workflow Strip SVG Motion */
+.wf-belt {
+  stroke-dasharray: 8 8;
+  animation: wf-dash 0.9s linear infinite;
+}
+@keyframes wf-dash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -16; }
+}
+
+.wf-pulse {
+  animation: wf-glow 3.2s ease-in-out infinite;
+}
+@keyframes wf-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.wf-packet {
+  animation: wf-travel 5.6s cubic-bezier(0.35, 0.05, 0.25, 1) infinite;
+}
+@keyframes wf-travel {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { transform: translateX(18px); opacity: 1; }
+  48% { transform: translateX(200px); opacity: 1; }
+  88% { transform: translateX(395px); opacity: 1; }
+  98%, 100% { transform: translateX(415px); opacity: 0; }
+}
+
+.spin-once {
+  animation: spin-360 0.58s var(--ease-out);
+}
+@keyframes spin-360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Toast Entrance & Exit */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
